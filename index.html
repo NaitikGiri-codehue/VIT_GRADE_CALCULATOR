@@ -1,12 +1,12 @@
-# 1. Copy the new HTML from your clipboard straight into index.html (after copying the code block above)
-Get-Clipboard -Raw | Set-Content -Path .\index.html -NoNewline
-
-# 2. Confirm it's no longer the old 655-line file
+# 1. Check how many lines index.html actually has right now
 (Get-Content .\index.html).Count
-Select-String -Path .\index.html -Pattern "Internals|TEE"
+Get-Content .\index.html -TotalCount 5
 
-# 3. Stage, commit, and push
+# 2. If it's tiny / broken, re-copy the full HTML block from above, then run:
+Get-Clipboard -Raw | Set-Content -Path .\index.html -NoNewline
+(Get-Content .\index.html).Count
+
+# 3. Commit and push the fix
 git add index.html
-git commit -m "Replace index.html with 40% Internals and 30% TEE calculator"
-git pull --rebase origin main
+git commit -m "Restore full index.html with 40% Internals and 30% TEE"
 git push
