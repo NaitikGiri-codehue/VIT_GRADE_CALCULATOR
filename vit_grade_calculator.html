@@ -1,655 +1,543 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VIT Grade Calculator</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
   <style>
-    input[type='range'] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
-      border-radius: 9999px;
+    :root {
+      --bg: #050914;
+      --surface: #0b1220;
+      --surface-2: #0f172a;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --pill-bg: #111827;
+      --cat1: #818cf8;
+      --cat2: #c084fc;
+      --internals: #34d399;
+      --tee: #fbbf24;
+      --accent: #38bdf8;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --pill-bg: #e2e8f0;
+      --cat1: #4f46e5;
+      --cat2: #9333ea;
+      --internals: #059669;
+      --tee: #d97706;
+      --accent: #0284c7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 28px 18px 64px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .subject-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      background: rgba(79, 70, 229, 0.14);
+      color: #c7d2fe;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .subject-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cat1);
+    }
+
+    .subject-input {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      width: 190px;
       outline: none;
-      transition: background 0.15s ease;
     }
 
-    input[type='range']::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      background: #ffffff;
-      border: 2px solid currentColor;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
 
-    input[type='range']::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    .btn:hover { border-color: var(--accent); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
     }
 
-    input[type='range']::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border-radius: 9999px;
-      background: #ffffff;
-      border: 2px solid currentColor;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .weight-sum {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .weight-sum strong { color: var(--text); }
+
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .score-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .row-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+    }
+
+    .row-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .weighted-readout {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 96px;
+      text-align: right;
+    }
+
+    .num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 78px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
       cursor: pointer;
+      height: 6px;
     }
 
-    input[type='number']::-webkit-inner-spin-button,
-    input[type='number']::-webkit-outer-spin-button {
-      opacity: 0.4;
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
     }
 
-    .grade-pulse {
-      animation: pulsePop 0.25s ease-out;
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
     }
 
-    @keyframes pulsePop {
-      0% { transform: scale(0.95); opacity: 0.85; }
-      60% { transform: scale(1.04); }
-      100% { transform: scale(1); opacity: 1; }
+    .stat .k { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
+    .stat .v { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .controls-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
     }
+
+    select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .cutoffs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .cutoffs label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .cutoffs input { width: 100%; text-align: left; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen font-sans antialiased transition-colors duration-200">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+<body>
+  <div class="app">
+    <div class="subject-pill">
+      <input id="subject" class="subject-input" value="Any Subject" aria-label="Subject" />
+    </div>
+
+    <div class="topbar">
       <div>
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 mb-2">
-          <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-          <input
-            id="subjectNameInput"
-            type="text"
-            placeholder="Any Subject"
-            aria-label="Subject Name"
-            class="bg-transparent border-none outline-none text-indigo-700 dark:text-indigo-300 placeholder-indigo-500/70 dark:placeholder-indigo-300/70 font-semibold text-xs w-36 sm:w-44 focus:ring-0 p-0"
-          />
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          VIT Grade Calculator
-        </h1>
-        <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Calculate weighted scores and target marks across CAT 1, CAT 2, Internals, and TEE.
-        </p>
+        <h1>VIT Grade Calculator</h1>
+        <p class="subtitle">Calculate weighted scores and target marks across CAT 1, CAT 2, Internals, and TEE.</p>
       </div>
-
-      <div class="flex items-center gap-2.5 self-start sm:self-center">
-        <button
-          id="resetBtn"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shadow-sm"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Reset
-        </button>
-
-        <button
-          id="themeToggle"
-          type="button"
-          class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition shadow-sm"
-          aria-label="Toggle theme"
-        >
-          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
-          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-7 space-y-6">
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-          <div class="flex items-center justify-between mb-5">
-            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-              Scores
-            </h2>
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Total Weightage: <strong class="text-slate-800 dark:text-slate-200">100%</strong>
-            </span>
-          </div>
-
-          <div class="space-y-6">
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                  <label for="cat1Input" class="text-sm font-semibold text-slate-900 dark:text-white">CAT 1</label>
-                  <span class="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">15%</span>
-                </div>
-                <div class="flex items-center gap-3">
-                  <span class="text-xs font-semibold text-indigo-600 dark:text-indigo-400" id="cat1Weighted">10.80 / 15</span>
-                  <div class="flex items-center gap-1.5">
-                    <input
-                      id="cat1Input"
-                      type="number"
-                      min="0"
-                      max="50"
-                      step="0.5"
-                      value="36"
-                      class="w-16 px-2 py-1 text-right text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                    />
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">/ 50</span>
-                  </div>
-                </div>
-              </div>
-              <input id="cat1Slider" type="range" min="0" max="50" step="0.5" value="36" class="w-full text-indigo-500 bg-slate-200 dark:bg-slate-800" />
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                  <label for="cat2Input" class="text-sm font-semibold text-slate-900 dark:text-white">CAT 2</label>
-                  <span class="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">15%</span>
-                </div>
-                <div class="flex items-center gap-3">
-                  <span class="text-xs font-semibold text-violet-600 dark:text-violet-400" id="cat2Weighted">12.60 / 15</span>
-                  <div class="flex items-center gap-1.5">
-                    <input
-                      id="cat2Input"
-                      type="number"
-                      min="0"
-                      max="50"
-                      step="0.5"
-                      value="42"
-                      class="w-16 px-2 py-1 text-right text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-violet-500 focus:outline-none"
-                    />
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">/ 50</span>
-                  </div>
-                </div>
-              </div>
-              <input id="cat2Slider" type="range" min="0" max="50" step="0.5" value="42" class="w-full text-violet-500 bg-slate-200 dark:bg-slate-800" />
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                  <label for="internalsInput" class="text-sm font-semibold text-slate-900 dark:text-white">Internals (DA / Quiz / Lab)</label>
-                  <span class="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">30%</span>
-                </div>
-                <div class="flex items-center gap-3">
-                  <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400" id="internalsWeighted">30.00 / 30</span>
-                  <div class="flex items-center gap-1.5">
-                    <input
-                      id="internalsInput"
-                      type="number"
-                      min="0"
-                      max="30"
-                      step="0.5"
-                      value="30"
-                      class="w-16 px-2 py-1 text-right text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                    />
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">/ 30</span>
-                  </div>
-                </div>
-              </div>
-              <input id="internalsSlider" type="range" min="0" max="30" step="0.5" value="30" class="w-full text-emerald-500 bg-slate-200 dark:bg-slate-800" />
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80">
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                  <label for="teeInput" class="text-sm font-semibold text-slate-900 dark:text-white">TEE / Final Exam</label>
-                  <span class="ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">40%</span>
-                </div>
-                <div class="flex items-center gap-3">
-                  <span class="text-xs font-semibold text-amber-600 dark:text-amber-400" id="teeWeighted">31.20 / 40</span>
-                  <div class="flex items-center gap-1.5">
-                    <input
-                      id="teeInput"
-                      type="number"
-                      min="0"
-                      max="100"
-                      step="0.5"
-                      value="78"
-                      class="w-16 px-2 py-1 text-right text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
-                    />
-                    <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">/ 100</span>
-                  </div>
-                </div>
-              </div>
-              <input id="teeSlider" type="range" min="0" max="100" step="0.5" value="78" class="w-full text-amber-500 bg-slate-200 dark:bg-slate-800" />
-            </div>
-          </div>
-        </section>
-
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-            <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <svg class="w-5 h-5 text-violet-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-              </svg>
-              Grading Cutoffs
-            </h2>
-            <span id="activePresetLabel" class="text-xs font-semibold text-violet-600 dark:text-violet-400">Moderate</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5" id="presetButtons">
-            <button type="button" data-preset="absolute" class="preset-btn text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition">
-              <div>Absolute</div>
-              <div class="font-normal opacity-75 mt-0.5">S ≥ 90, A ≥ 80</div>
-            </button>
-            <button type="button" data-preset="tighter" class="preset-btn text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition">
-              <div>Tighter</div>
-              <div class="font-normal opacity-75 mt-0.5">S ≥ 88, A ≥ 78</div>
-            </button>
-            <button type="button" data-preset="moderate" class="preset-btn text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition">
-              <div>Moderate</div>
-              <div class="font-normal opacity-75 mt-0.5">S ≥ 85, A ≥ 75</div>
-            </button>
-            <button type="button" data-preset="generous" class="preset-btn text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition">
-              <div>Generous</div>
-              <div class="font-normal opacity-75 mt-0.5">S ≥ 82, A ≥ 72</div>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-center">
-              <label for="cutoffS" class="block text-xs font-extrabold text-emerald-600 dark:text-emerald-400 mb-1">S ≥</label>
-              <input id="cutoffS" type="number" min="0" max="100" step="1" value="85" class="cutoff-input w-full text-center text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-1 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-center">
-              <label for="cutoffA" class="block text-xs font-extrabold text-indigo-600 dark:text-indigo-400 mb-1">A ≥</label>
-              <input id="cutoffA" type="number" min="0" max="100" step="1" value="75" class="cutoff-input w-full text-center text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-1 focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-center">
-              <label for="cutoffB" class="block text-xs font-extrabold text-sky-600 dark:text-sky-400 mb-1">B ≥</label>
-              <input id="cutoffB" type="number" min="0" max="100" step="1" value="65" class="cutoff-input w-full text-center text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-1 focus:ring-2 focus:ring-sky-500 focus:outline-none" />
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-center">
-              <label for="cutoffC" class="block text-xs font-extrabold text-amber-600 dark:text-amber-400 mb-1">C ≥</label>
-              <input id="cutoffC" type="number" min="0" max="100" step="1" value="55" class="cutoff-input w-full text-center text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-1 focus:ring-2 focus:ring-amber-500 focus:outline-none" />
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-center">
-              <label for="cutoffD" class="block text-xs font-extrabold text-orange-600 dark:text-orange-400 mb-1">D ≥</label>
-              <input id="cutoffD" type="number" min="0" max="100" step="1" value="48" class="cutoff-input w-full text-center text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-1 focus:ring-2 focus:ring-orange-500 focus:outline-none" />
-            </div>
-            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 text-center">
-              <label for="cutoffE" class="block text-xs font-extrabold text-rose-600 dark:text-rose-400 mb-1">E ≥</label>
-              <input id="cutoffE" type="number" min="0" max="100" step="1" value="40" class="cutoff-input w-full text-center text-sm font-bold rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 py-1 focus:ring-2 focus:ring-rose-500 focus:outline-none" />
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Final Total</p>
-              <div class="flex items-baseline gap-1.5 mt-1">
-                <span id="finalTotal" class="text-5xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white">84.6</span>
-                <span class="text-lg font-semibold text-slate-400">/ 100</span>
-              </div>
-            </div>
-
-            <div id="gradeBadge" class="w-20 h-20 rounded-2xl flex flex-col items-center justify-center shadow-lg transition-colors duration-300 bg-indigo-500 text-white">
-              <span class="text-[10px] font-bold uppercase tracking-widest opacity-85">Grade</span>
-              <span id="gradeLetter" class="text-4xl font-black leading-none">A</span>
-            </div>
-          </div>
-
-          <p id="gradeMessage" class="text-xs font-medium text-slate-600 dark:text-slate-400 mt-3"></p>
-
-          <div class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-              TEE Needed (out of 100)
-            </h3>
-            <div id="targetPills" class="flex flex-wrap gap-2"></div>
-          </div>
-        </section>
-
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">Breakdown</h2>
-            <span id="preTeeTotal" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Pre-TEE: 53.40 / 60</span>
-          </div>
-
-          <div class="w-full h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden flex mb-5 shadow-inner">
-            <div id="stackCat1" class="bg-indigo-500 h-full transition-all duration-200" style="width: 10.8%" title="CAT 1"></div>
-            <div id="stackCat2" class="bg-violet-500 h-full transition-all duration-200" style="width: 12.6%" title="CAT 2"></div>
-            <div id="stackInternals" class="bg-emerald-500 h-full transition-all duration-200" style="width: 30%" title="Internals"></div>
-            <div id="stackTee" class="bg-amber-500 h-full transition-all duration-200" style="width: 31.2%" title="TEE"></div>
-          </div>
-
-          <div class="space-y-4">
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> CAT 1 (15%)
-                </span>
-                <span id="barCat1Text" class="tabular-nums text-slate-900 dark:text-white">10.80 / 15.0</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div id="barCat1" class="bg-indigo-500 h-full rounded-full transition-all duration-200" style="width: 72%"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                  <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> CAT 2 (15%)
-                </span>
-                <span id="barCat2Text" class="tabular-nums text-slate-900 dark:text-white">12.60 / 15.0</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div id="barCat2" class="bg-violet-500 h-full rounded-full transition-all duration-200" style="width: 84%"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Internals (30%)
-                </span>
-                <span id="barInternalsText" class="tabular-nums text-slate-900 dark:text-white">30.00 / 30.0</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div id="barInternals" class="bg-emerald-500 h-full rounded-full transition-all duration-200" style="width: 100%"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> TEE (40%)
-                </span>
-                <span id="barTeeText" class="tabular-nums text-slate-900 dark:text-white">31.20 / 40.0</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                <div id="barTee" class="bg-amber-500 h-full rounded-full transition-all duration-200" style="width: 78%"></div>
-              </div>
-            </div>
-          </div>
-        </section>
+      <div class="toolbar">
+        <button id="resetBtn" class="btn" type="button">↻ Reset</button>
+        <button id="themeBtn" class="btn" type="button" aria-label="Toggle theme">☀</button>
       </div>
     </div>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">📊 Scores</div>
+        <div class="weight-sum">Total Weightage: <strong id="weightSum">100%</strong></div>
+      </div>
+
+      <div class="rows">
+        <div class="score-row">
+          <div class="row-top">
+            <div class="row-label">
+              <span>CAT 1</span>
+              <span class="tag" style="color: var(--cat1);">15%</span>
+            </div>
+            <div class="row-right">
+              <span class="weighted-readout" style="color: var(--cat1);" id="cat1W">10.80 / 15</span>
+              <span class="num-wrap">
+                <input id="cat1Num" type="number" min="0" max="50" step="0.5" value="36" />
+                <span>/ 50</span>
+              </span>
+            </div>
+          </div>
+          <input id="cat1Range" type="range" min="0" max="50" step="0.5" value="36" style="accent-color: var(--cat1);" />
+        </div>
+
+        <div class="score-row">
+          <div class="row-top">
+            <div class="row-label">
+              <span>CAT 2</span>
+              <span class="tag" style="color: var(--cat2);">15%</span>
+            </div>
+            <div class="row-right">
+              <span class="weighted-readout" style="color: var(--cat2);" id="cat2W">12.60 / 15</span>
+              <span class="num-wrap">
+                <input id="cat2Num" type="number" min="0" max="50" step="0.5" value="42" />
+                <span>/ 50</span>
+              </span>
+            </div>
+          </div>
+          <input id="cat2Range" type="range" min="0" max="50" step="0.5" value="42" style="accent-color: var(--cat2);" />
+        </div>
+
+        <div class="score-row">
+          <div class="row-top">
+            <div class="row-label">
+              <span>Internals (DA / Quiz / Lab)</span>
+              <span class="tag" style="color: var(--internals);">40%</span>
+            </div>
+            <div class="row-right">
+              <span class="weighted-readout" style="color: var(--internals);" id="intW">40.00 / 40</span>
+              <span class="num-wrap">
+                <input id="intNum" type="number" min="0" max="40" step="0.5" value="40" />
+                <span>/ 40</span>
+              </span>
+            </div>
+          </div>
+          <input id="intRange" type="range" min="0" max="40" step="0.5" value="40" style="accent-color: var(--internals);" />
+        </div>
+
+        <div class="score-row">
+          <div class="row-top">
+            <div class="row-label">
+              <span>TEE / Final Exam</span>
+              <span class="tag" style="color: var(--tee);">30%</span>
+            </div>
+            <div class="row-right">
+              <span class="weighted-readout" style="color: var(--tee);" id="teeW">23.40 / 30</span>
+              <span class="num-wrap">
+                <input id="teeNum" type="number" min="0" max="100" step="0.5" value="78" />
+                <span>/ 100</span>
+              </span>
+            </div>
+          </div>
+          <input id="teeRange" type="range" min="0" max="100" step="0.5" value="78" style="accent-color: var(--tee);" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="summary-grid">
+        <div class="stat">
+          <div class="k">Projected Total</div>
+          <div class="v" id="totalOut">86.80</div>
+        </div>
+        <div class="stat">
+          <div class="k">Estimated Grade</div>
+          <div class="v" id="gradeOut">S</div>
+        </div>
+        <div class="stat">
+          <div class="k">TEE Needed for Target</div>
+          <div class="v" id="targetOut">--</div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <label>
+          Curve:
+          <select id="curve">
+            <option value="standard">Standard</option>
+            <option value="strict">Strict (High Avg)</option>
+            <option value="lenient">Lenient (Low Avg)</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label>
+          Target Grade:
+          <select id="targetGrade">
+            <option value="S" selected>S</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="cutoffs">
+        <label>S ≥ <input id="cutS" type="number" value="85" min="0" max="100" /></label>
+        <label>A ≥ <input id="cutA" type="number" value="76" min="0" max="100" /></label>
+        <label>B ≥ <input id="cutB" type="number" value="66" min="0" max="100" /></label>
+        <label>C ≥ <input id="cutC" type="number" value="56" min="0" max="100" /></label>
+        <label>D ≥ <input id="cutD" type="number" value="48" min="0" max="100" /></label>
+        <label>E ≥ <input id="cutE" type="number" value="40" min="0" max="100" /></label>
+      </div>
+    </section>
   </div>
 
   <script>
-    const DEFAULTS = {
-      cat1: 36,
-      cat2: 42,
-      internals: 30,
-      tee: 78,
-      preset: 'moderate',
+    const WEIGHTS = { cat1: 15, cat2: 15, internals: 40, tee: 30 };
+    const MAXES = { cat1: 50, cat2: 50, internals: 40, tee: 100 };
+    const CURVES = {
+      standard: { S: 85, A: 76, B: 66, C: 56, D: 48, E: 40 },
+      strict:   { S: 90, A: 82, B: 73, C: 64, D: 55, E: 45 },
+      lenient:  { S: 80, A: 70, B: 60, C: 50, D: 42, E: 35 }
     };
 
-    const PRESETS = {
-      absolute: { label: 'Absolute', S: 90, A: 80, B: 70, C: 60, D: 50, E: 40 },
-      tighter:  { label: 'Tighter',  S: 88, A: 78, B: 68, C: 58, D: 50, E: 40 },
-      moderate: { label: 'Moderate', S: 85, A: 75, B: 65, C: 55, D: 48, E: 40 },
-      generous: { label: 'Generous', S: 82, A: 72, B: 62, C: 52, D: 45, E: 40 },
-    };
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo));
 
-    const GRADE_STYLES = {
-      S: { bg: 'bg-emerald-500 text-white shadow-emerald-500/30', msg: 'On track for S.' },
-      A: { bg: 'bg-indigo-500 text-white shadow-indigo-500/30',   msg: 'On track for A.' },
-      B: { bg: 'bg-sky-500 text-white shadow-sky-500/30',         msg: 'On track for B.' },
-      C: { bg: 'bg-amber-500 text-white shadow-amber-500/30',     msg: 'On track for C.' },
-      D: { bg: 'bg-orange-500 text-white shadow-orange-500/30',   msg: 'On track for D.' },
-      E: { bg: 'bg-rose-500 text-white shadow-rose-500/30',       msg: 'On track for E.' },
-      F: { bg: 'bg-red-700 text-white shadow-red-700/30',         msg: 'Below E cutoff.' },
-    };
+    function update() {
+      const c1 = clamp(parseFloat($("cat1Num").value), 0, MAXES.cat1);
+      const c2 = clamp(parseFloat($("cat2Num").value), 0, MAXES.cat2);
+      const it = clamp(parseFloat($("intNum").value), 0, MAXES.internals);
+      const te = clamp(parseFloat($("teeNum").value), 0, MAXES.tee);
 
-    const els = {
-      subjectNameInput: document.getElementById('subjectNameInput'),
-      cat1Slider: document.getElementById('cat1Slider'),
-      cat1Input: document.getElementById('cat1Input'),
-      cat1Weighted: document.getElementById('cat1Weighted'),
-      cat2Slider: document.getElementById('cat2Slider'),
-      cat2Input: document.getElementById('cat2Input'),
-      cat2Weighted: document.getElementById('cat2Weighted'),
-      internalsSlider: document.getElementById('internalsSlider'),
-      internalsInput: document.getElementById('internalsInput'),
-      internalsWeighted: document.getElementById('internalsWeighted'),
-      teeSlider: document.getElementById('teeSlider'),
-      teeInput: document.getElementById('teeInput'),
-      teeWeighted: document.getElementById('teeWeighted'),
+      $("cat1Range").value = c1;
+      $("cat2Range").value = c2;
+      $("intRange").value = it;
+      $("teeRange").value = te;
 
-      cutoffS: document.getElementById('cutoffS'),
-      cutoffA: document.getElementById('cutoffA'),
-      cutoffB: document.getElementById('cutoffB'),
-      cutoffC: document.getElementById('cutoffC'),
-      cutoffD: document.getElementById('cutoffD'),
-      cutoffE: document.getElementById('cutoffE'),
-      activePresetLabel: document.getElementById('activePresetLabel'),
+      const w1 = (c1 / MAXES.cat1) * WEIGHTS.cat1;
+      const w2 = (c2 / MAXES.cat2) * WEIGHTS.cat2;
+      const wi = (it / MAXES.internals) * WEIGHTS.internals;
+      const wt = (te / MAXES.tee) * WEIGHTS.tee;
 
-      finalTotal: document.getElementById('finalTotal'),
-      gradeBadge: document.getElementById('gradeBadge'),
-      gradeLetter: document.getElementById('gradeLetter'),
-      gradeMessage: document.getElementById('gradeMessage'),
-      targetPills: document.getElementById('targetPills'),
-      preTeeTotal: document.getElementById('preTeeTotal'),
+      $("cat1W").textContent = `${w1.toFixed(2)} / ${WEIGHTS.cat1}`;
+      $("cat2W").textContent = `${w2.toFixed(2)} / ${WEIGHTS.cat2}`;
+      $("intW").textContent  = `${wi.toFixed(2)} / ${WEIGHTS.internals}`;
+      $("teeW").textContent  = `${wt.toFixed(2)} / ${WEIGHTS.tee}`;
 
-      stackCat1: document.getElementById('stackCat1'),
-      stackCat2: document.getElementById('stackCat2'),
-      stackInternals: document.getElementById('stackInternals'),
-      stackTee: document.getElementById('stackTee'),
+      const beforeTee = w1 + w2 + wi;
+      const total = beforeTee + wt;
+      $("totalOut").textContent = total.toFixed(2);
 
-      barCat1: document.getElementById('barCat1'),
-      barCat1Text: document.getElementById('barCat1Text'),
-      barCat2: document.getElementById('barCat2'),
-      barCat2Text: document.getElementById('barCat2Text'),
-      barInternals: document.getElementById('barInternals'),
-      barInternalsText: document.getElementById('barInternalsText'),
-      barTee: document.getElementById('barTee'),
-      barTeeText: document.getElementById('barTeeText'),
-
-      resetBtn: document.getElementById('resetBtn'),
-      themeToggle: document.getElementById('themeToggle'),
-    };
-
-    let lastGrade = '';
-
-    function clamp(val, min, max) {
-      const n = parseFloat(val);
-      if (Number.isNaN(n)) return min;
-      return Math.min(max, Math.max(min, n));
-    }
-
-    function updatePresetButtonStyles(activeKey) {
-      document.querySelectorAll('.preset-btn').forEach((btn) => {
-        const isActive = btn.dataset.preset === activeKey;
-        btn.className = isActive
-          ? 'preset-btn text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition bg-violet-50 dark:bg-violet-500/15 border-violet-500 text-violet-700 dark:text-violet-300 shadow-sm'
-          : 'preset-btn text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700';
-      });
-    }
-
-    function applyPreset(key) {
-      const p = PRESETS[key];
-      if (!p) return;
-      els.cutoffS.value = p.S;
-      els.cutoffA.value = p.A;
-      els.cutoffB.value = p.B;
-      els.cutoffC.value = p.C;
-      els.cutoffD.value = p.D;
-      els.cutoffE.value = p.E;
-      els.activePresetLabel.textContent = p.label;
-      updatePresetButtonStyles(key);
-      calculate();
-    }
-
-    function getGrade(total, c) {
-      if (total >= c.S) return 'S';
-      if (total >= c.A) return 'A';
-      if (total >= c.B) return 'B';
-      if (total >= c.C) return 'C';
-      if (total >= c.D) return 'D';
-      if (total >= c.E) return 'E';
-      return 'F';
-    }
-
-    function calculate() {
-      const cat1 = clamp(els.cat1Input.value, 0, 50);
-      const cat2 = clamp(els.cat2Input.value, 0, 50);
-      const internals = clamp(els.internalsInput.value, 0, 30);
-      const tee = clamp(els.teeInput.value, 0, 100);
-
-      const wCat1 = (cat1 / 50) * 15;
-      const wCat2 = (cat2 / 50) * 15;
-      const wInternals = internals;
-      const wTee = (tee / 100) * 40;
-
-      const preTee = wCat1 + wCat2 + wInternals;
-      const total = preTee + wTee;
-
-      const cutoffs = {
-        S: clamp(els.cutoffS.value, 0, 100),
-        A: clamp(els.cutoffA.value, 0, 100),
-        B: clamp(els.cutoffB.value, 0, 100),
-        C: clamp(els.cutoffC.value, 0, 100),
-        D: clamp(els.cutoffD.value, 0, 100),
-        E: clamp(els.cutoffE.value, 0, 100),
+      const cuts = {
+        S: +$("cutS").value || 0,
+        A: +$("cutA").value || 0,
+        B: +$("cutB").value || 0,
+        C: +$("cutC").value || 0,
+        D: +$("cutD").value || 0,
+        E: +$("cutE").value || 0
       };
 
-      const grade = getGrade(total, cutoffs);
+      const grade =
+        total >= cuts.S ? "S" :
+        total >= cuts.A ? "A" :
+        total >= cuts.B ? "B" :
+        total >= cuts.C ? "C" :
+        total >= cuts.D ? "D" :
+        total >= cuts.E ? "E" : "F";
+      $("gradeOut").textContent = grade;
 
-      els.cat1Weighted.textContent = `${wCat1.toFixed(2)} / 15`;
-      els.cat2Weighted.textContent = `${wCat2.toFixed(2)} / 15`;
-      els.internalsWeighted.textContent = `${wInternals.toFixed(2)} / 30`;
-      els.teeWeighted.textContent = `${wTee.toFixed(2)} / 40`;
-      els.preTeeTotal.textContent = `Pre-TEE: ${preTee.toFixed(2)} / 60`;
-
-      els.finalTotal.textContent = total.toFixed(1);
-      els.gradeLetter.textContent = grade;
-
-      const style = GRADE_STYLES[grade];
-      els.gradeBadge.className = `w-20 h-20 rounded-2xl flex flex-col items-center justify-center shadow-lg transition-colors duration-300 ${style.bg}`;
-      els.gradeMessage.textContent = style.msg;
-
-      if (grade !== lastGrade) {
-        els.gradeBadge.classList.remove('grade-pulse');
-        void els.gradeBadge.offsetWidth;
-        els.gradeBadge.classList.add('grade-pulse');
-        lastGrade = grade;
-      }
-
-      els.stackCat1.style.width = `${wCat1}%`;
-      els.stackCat2.style.width = `${wCat2}%`;
-      els.stackInternals.style.width = `${wInternals}%`;
-      els.stackTee.style.width = `${wTee}%`;
-
-      els.barCat1.style.width = `${(wCat1 / 15) * 100}%`;
-      els.barCat1Text.textContent = `${wCat1.toFixed(2)} / 15.0`;
-
-      els.barCat2.style.width = `${(wCat2 / 15) * 100}%`;
-      els.barCat2Text.textContent = `${wCat2.toFixed(2)} / 15.0`;
-
-      els.barInternals.style.width = `${(wInternals / 30) * 100}%`;
-      els.barInternalsText.textContent = `${wInternals.toFixed(2)} / 30.0`;
-
-      els.barTee.style.width = `${(wTee / 40) * 100}%`;
-      els.barTeeText.textContent = `${wTee.toFixed(2)} / 40.0`;
-
-      const targets = [
-        { grade: 'S', cutoff: cutoffs.S },
-        { grade: 'A', cutoff: cutoffs.A },
-        { grade: 'B', cutoff: cutoffs.B },
-        { grade: 'C', cutoff: cutoffs.C },
-      ];
-
-      els.targetPills.innerHTML = targets
-        .map((t) => {
-          const neededWeighted = t.cutoff - preTee;
-          const neededTeeRaw = (neededWeighted / 40) * 100;
-          const roundedTee = Math.max(0, Math.ceil(neededTeeRaw * 10) / 10);
-
-          if (neededTeeRaw <= 0) {
-            return `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-              <span>${t.grade} (${t.cutoff}):</span> Secured
-            </span>`;
-          }
-          if (neededTeeRaw > 100) {
-            return `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-              <span>${t.grade} (${t.cutoff}):</span> ${roundedTee}/100 (N/A)
-            </span>`;
-          }
-
-          const diffFromCurrent = roundedTee - tee;
-          const diffText = diffFromCurrent <= 0 ? 'Reached' : `+${diffFromCurrent.toFixed(1)}`;
-
-          return `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-500/30">
-            <span>${t.grade} (${t.cutoff}):</span>
-            <strong>${roundedTee}/100</strong>
-            <span class="opacity-75 text-[11px]">(${diffText})</span>
-          </span>`;
-        })
-        .join('');
+      const neededTee = ((cuts[$("targetGrade").value] - beforeTee) / WEIGHTS.tee) * MAXES.tee;
+      $("targetOut").textContent =
+        neededTee <= 0 ? "Locked" :
+        neededTee > 100 ? "N/A" :
+        `${neededTee.toFixed(1)} / 100`;
     }
 
-    function bindPair(slider, input, min, max) {
-      slider.addEventListener('input', () => {
-        input.value = slider.value;
-        calculate();
-      });
-      input.addEventListener('input', () => {
-        slider.value = clamp(input.value, min, max);
-        calculate();
-      });
-    }
-
-    bindPair(els.cat1Slider, els.cat1Input, 0, 50);
-    bindPair(els.cat2Slider, els.cat2Input, 0, 50);
-    bindPair(els.internalsSlider, els.internalsInput, 0, 30);
-    bindPair(els.teeSlider, els.teeInput, 0, 100);
-
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    [
+      ["cat1Range", "cat1Num"],
+      ["cat2Range", "cat2Num"],
+      ["intRange", "intNum"],
+      ["teeRange", "teeNum"]
+    ].forEach(([r, n]) => {
+      $(r).addEventListener("input", () => { $(n).value = $(r).value; update(); });
+      $(n).addEventListener("input", update);
     });
 
-    document.querySelectorAll('.cutoff-input').forEach((input) => {
-      input.addEventListener('input', () => {
-        els.activePresetLabel.textContent = 'Custom';
-        updatePresetButtonStyles(null);
-        calculate();
-      });
+    $("curve").addEventListener("change", (e) => {
+      const p = CURVES[e.target.value];
+      if (!p) return;
+      ["S", "A", "B", "C", "D", "E"].forEach((g) => { $("cut" + g).value = p[g]; });
+      update();
     });
 
-    els.resetBtn.addEventListener('click', () => {
-      els.cat1Slider.value = els.cat1Input.value = DEFAULTS.cat1;
-      els.cat2Slider.value = els.cat2Input.value = DEFAULTS.cat2;
-      els.internalsSlider.value = els.internalsInput.value = DEFAULTS.internals;
-      els.teeSlider.value = els.teeInput.value = DEFAULTS.tee;
-      if (els.subjectNameInput) els.subjectNameInput.value = '';
-      applyPreset(DEFAULTS.preset);
+    ["S", "A", "B", "C", "D", "E"].forEach((g) => {
+      $("cut" + g).addEventListener("input", () => { $("curve").value = "custom"; update(); });
     });
 
-    els.themeToggle.addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
+    $("targetGrade").addEventListener("change", update);
+
+    $("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      $("themeBtn").textContent = next === "dark" ? "☀" : "☾";
     });
 
-    applyPreset(DEFAULTS.preset);
+    $("resetBtn").addEventListener("click", () => {
+      $("subject").value = "Any Subject";
+      $("cat1Num").value = 36;
+      $("cat2Num").value = 42;
+      $("intNum").value = 40;
+      $("teeNum").value = 78;
+      $("curve").value = "standard";
+      $("targetGrade").value = "S";
+      const p = CURVES.standard;
+      ["S", "A", "B", "C", "D", "E"].forEach((g) => { $("cut" + g).value = p[g]; });
+      update();
+    });
+
+    update();
   </script>
 </body>
 </html>
