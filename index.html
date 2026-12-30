@@ -1,12 +1,543 @@
-# 1. Check how many lines index.html actually has right now
-(Get-Content .\index.html).Count
-Get-Content .\index.html -TotalCount 5
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIT Grade Calculator</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --surface: #0b1220;
+      --surface-2: #0f172a;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --pill-bg: #111827;
+      --cat1: #818cf8;
+      --cat2: #c084fc;
+      --internals: #34d399;
+      --tee: #fbbf24;
+      --accent: #38bdf8;
+    }
 
-# 2. If it's tiny / broken, re-copy the full HTML block from above, then run:
-Get-Clipboard -Raw | Set-Content -Path .\index.html -NoNewline
-(Get-Content .\index.html).Count
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --pill-bg: #e2e8f0;
+      --cat1: #4f46e5;
+      --cat2: #9333ea;
+      --internals: #059669;
+      --tee: #d97706;
+      --accent: #0284c7;
+    }
 
-# 3. Commit and push the fix
-git add index.html
-git commit -m "Restore full index.html with 40% Internals and 30% TEE"
-git push
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 28px 18px 64px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .subject-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      background: rgba(79, 70, 229, 0.14);
+      color: #c7d2fe;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .subject-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cat1);
+    }
+
+    .subject-input {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      width: 190px;
+      outline: none;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--accent); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .weight-sum {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .weight-sum strong { color: var(--text); }
+
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .score-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .row-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: var(--pill-bg);
+    }
+
+    .row-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .weighted-readout {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 96px;
+      text-align: right;
+    }
+
+    .num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="number"] {
+      width: 78px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .stat .k { color: var(--muted); font-size: 0.9rem; margin-bottom: 6px; }
+    .stat .v { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .controls-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .cutoffs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .cutoffs label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .cutoffs input { width: 100%; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="subject-pill">
+      <input id="subject" class="subject-input" value="Any Subject" aria-label="Subject" />
+    </div>
+
+    <div class="topbar">
+      <div>
+        <h1>VIT Grade Calculator</h1>
+        <p class="subtitle">Calculate weighted scores and target marks across CAT 1, CAT 2, Internals, and TEE.</p>
+      </div>
+      <div class="toolbar">
+        <button id="resetBtn" class="btn" type="button">↻ Reset</button>
+        <button id="themeBtn" class="btn" type="button" aria-label="Toggle theme">☀</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">📊 Scores</div>
+        <div class="weight-sum">Total Weightage: <strong id="weightSum">100%</strong></div>
+      </div>
+
+      <div class="rows">
+        <div class="score-row">
+          <div class="row-top">
+            <div class="row-label">
+              <span>CAT 1</span>
+              <span class="tag" style="color: var(--cat1);">15%</span>
+            </div>
+            <div class="row-right">
+              <span class="weighted-readout" style="color: var(--cat1);" id="cat1W">10.80 / 15</span>
+              <span class="num-wrap">
+                <input id="cat1Num" type="number" min="0" max="50" step="0.5" value="36" />
+                <span>/ 50</span>
+              </span>
+            </div>
+          </div>
+          <input id="cat1Range" type="range" min="0" max="50" step="0.5" value="36" style="accent-color: var(--cat1);" />
+        </div>
+
+        <div class="score-row">
+          <div class="row-top">
+            <div class="row-label">
+              <span>CAT 2</span>
+              <span class="tag" style="color: var(--cat2);">15%</span>
+            </div>
+            <div class="row-right">
+              <span class="weighted-readout" style="color: var(--cat2);" id="cat2W">12.60 / 15</span>
+              <span class="num-wrap">
+                <input id="cat2Num" type="number" min="0" max="50" step="0.5" value="42" />
+                <span>/ 50</span>
+              </span>
+            </div>
+          </div>
+          <input id="cat2Range" type="range" min="0" max="50" step="0.5" value="42" style="accent-color: var(--cat2);" />
+        </div>
+
+        <div class="score-row">
+          <div class="row-top">
+            <div class="row-label">
+              <span>Internals (DA / Quiz / Lab)</span>
+              <span class="tag" style="color: var(--internals);">40%</span>
+            </div>
+            <div class="row-right">
+              <span class="weighted-readout" style="color: var(--internals);" id="intW">40.00 / 40</span>
+              <span class="num-wrap">
+                <input id="intNum" type="number" min="0" max="40" step="0.5" value="40" />
+                <span>/ 40</span>
+              </span>
+            </div>
+          </div>
+          <input id="intRange" type="range" min="0" max="40" step="0.5" value="40" style="accent-color: var(--internals);" />
+        </div>
+
+        <div class="score-row">
+          <div class="row-top">
+            <div class="row-label">
+              <span>TEE / Final Exam</span>
+              <span class="tag" style="color: var(--tee);">30%</span>
+            </div>
+            <div class="row-right">
+              <span class="weighted-readout" style="color: var(--tee);" id="teeW">23.40 / 30</span>
+              <span class="num-wrap">
+                <input id="teeNum" type="number" min="0" max="100" step="0.5" value="78" />
+                <span>/ 100</span>
+              </span>
+            </div>
+          </div>
+          <input id="teeRange" type="range" min="0" max="100" step="0.5" value="78" style="accent-color: var(--tee);" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="summary-grid">
+        <div class="stat">
+          <div class="k">Projected Total</div>
+          <div class="v" id="totalOut">86.80</div>
+        </div>
+        <div class="stat">
+          <div class="k">Estimated Grade</div>
+          <div class="v" id="gradeOut">S</div>
+        </div>
+        <div class="stat">
+          <div class="k">TEE Needed for Target</div>
+          <div class="v" id="targetOut">--</div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <label>
+          Curve:
+          <select id="curve">
+            <option value="standard">Standard</option>
+            <option value="strict">Strict (High Avg)</option>
+            <option value="lenient">Lenient (Low Avg)</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <label>
+          Target Grade:
+          <select id="targetGrade">
+            <option value="S" selected>S</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="cutoffs">
+        <label>S ≥ <input id="cutS" type="number" value="85" min="0" max="100" /></label>
+        <label>A ≥ <input id="cutA" type="number" value="76" min="0" max="100" /></label>
+        <label>B ≥ <input id="cutB" type="number" value="66" min="0" max="100" /></label>
+        <label>C ≥ <input id="cutC" type="number" value="56" min="0" max="100" /></label>
+        <label>D ≥ <input id="cutD" type="number" value="48" min="0" max="100" /></label>
+        <label>E ≥ <input id="cutE" type="number" value="40" min="0" max="100" /></label>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const WEIGHTS = { cat1: 15, cat2: 15, internals: 40, tee: 30 };
+    const MAXES = { cat1: 50, cat2: 50, internals: 40, tee: 100 };
+    const CURVES = {
+      standard: { S: 85, A: 76, B: 66, C: 56, D: 48, E: 40 },
+      strict:   { S: 90, A: 82, B: 73, C: 64, D: 55, E: 45 },
+      lenient:  { S: 80, A: 70, B: 60, C: 50, D: 42, E: 35 }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo));
+
+    function update() {
+      const c1 = clamp(parseFloat($("cat1Num").value), 0, MAXES.cat1);
+      const c2 = clamp(parseFloat($("cat2Num").value), 0, MAXES.cat2);
+      const it = clamp(parseFloat($("intNum").value), 0, MAXES.internals);
+      const te = clamp(parseFloat($("teeNum").value), 0, MAXES.tee);
+
+      $("cat1Range").value = c1;
+      $("cat2Range").value = c2;
+      $("intRange").value = it;
+      $("teeRange").value = te;
+
+      const w1 = (c1 / MAXES.cat1) * WEIGHTS.cat1;
+      const w2 = (c2 / MAXES.cat2) * WEIGHTS.cat2;
+      const wi = (it / MAXES.internals) * WEIGHTS.internals;
+      const wt = (te / MAXES.tee) * WEIGHTS.tee;
+
+      $("cat1W").textContent = `${w1.toFixed(2)} / ${WEIGHTS.cat1}`;
+      $("cat2W").textContent = `${w2.toFixed(2)} / ${WEIGHTS.cat2}`;
+      $("intW").textContent  = `${wi.toFixed(2)} / ${WEIGHTS.internals}`;
+      $("teeW").textContent  = `${wt.toFixed(2)} / ${WEIGHTS.tee}`;
+
+      const beforeTee = w1 + w2 + wi;
+      const total = beforeTee + wt;
+      $("totalOut").textContent = total.toFixed(2);
+
+      const cuts = {
+        S: +$("cutS").value || 0,
+        A: +$("cutA").value || 0,
+        B: +$("cutB").value || 0,
+        C: +$("cutC").value || 0,
+        D: +$("cutD").value || 0,
+        E: +$("cutE").value || 0
+      };
+
+      const grade =
+        total >= cuts.S ? "S" :
+        total >= cuts.A ? "A" :
+        total >= cuts.B ? "B" :
+        total >= cuts.C ? "C" :
+        total >= cuts.D ? "D" :
+        total >= cuts.E ? "E" : "F";
+      $("gradeOut").textContent = grade;
+
+      const neededTee = ((cuts[$("targetGrade").value] - beforeTee) / WEIGHTS.tee) * MAXES.tee;
+      $("targetOut").textContent =
+        neededTee <= 0 ? "Locked" :
+        neededTee > 100 ? "N/A" :
+        `${neededTee.toFixed(1)} / 100`;
+    }
+
+    [
+      ["cat1Range", "cat1Num"],
+      ["cat2Range", "cat2Num"],
+      ["intRange", "intNum"],
+      ["teeRange", "teeNum"]
+    ].forEach(([r, n]) => {
+      $(r).addEventListener("input", () => { $(n).value = $(r).value; update(); });
+      $(n).addEventListener("input", update);
+    });
+
+    $("curve").addEventListener("change", (e) => {
+      const p = CURVES[e.target.value];
+      if (!p) return;
+      ["S", "A", "B", "C", "D", "E"].forEach((g) => { $("cut" + g).value = p[g]; });
+      update();
+    });
+
+    ["S", "A", "B", "C", "D", "E"].forEach((g) => {
+      $("cut" + g).addEventListener("input", () => { $("curve").value = "custom"; update(); });
+    });
+
+    $("targetGrade").addEventListener("change", update);
+
+    $("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      $("themeBtn").textContent = next === "dark" ? "☀" : "☾";
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      $("subject").value = "Any Subject";
+      $("cat1Num").value = 36;
+      $("cat2Num").value = 42;
+      $("intNum").value = 40;
+      $("teeNum").value = 78;
+      $("curve").value = "standard";
+      $("targetGrade").value = "S";
+      const p = CURVES.standard;
+      ["S", "A", "B", "C", "D", "E"].forEach((g) => { $("cut" + g).value = p[g]; });
+      update();
+    });
+
+    update();
+  </script>
+</body>
+</html>
